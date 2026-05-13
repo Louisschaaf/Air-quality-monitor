@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Quality Monitor</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/static/css/style.css" />
+
+  <style>
+    /* Leaflet dark tooltip */
+    .leaflet-tooltip-dark {
+      background: #1a1d27;
+      border: 1px solid #2e3350;
+      color: #e4e7f0;
+      font-size: 0.78rem;
+      box-shadow: none;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Air Quality Monitor</h1>
+  <span class="tag">Data Science Portfolio</span>
+  <a class="api-docs" href="/docs" target="_blank">API Docs ↗</a>
+</header>
+
+<main>
+  <!-- ── Sidebar ── -->
+  <aside id="sidebar">
+    <div class="sidebar-section">
+      <h2>Filter Stations</h2>
+      <select id="country-select">
+        <option value="">All countries</option>
+      </select>
+    </div>
+
+    <div class="sidebar-section" style="flex:1;overflow-y:auto;padding-top:0.5rem">
+      <h2>Stations</h2>
+      <ul id="location-list">
+        <li class="placeholder">Select a country to load stations.</li>
+      </ul>
+    </div>
+
+    <div class="sidebar-section">
+      <h2>Sensor &amp; Date Range</h2>
+      <select id="sensor-select">
+        <option value="">— select a station first —</option>
+      </select>
+      <input type="date" id="date-from" />
+      <input type="date" id="date-to" />
+      <button class="primary" id="analyse-btn">Run Analysis</button>
+    </div>
+  </aside>
+
+  <!-- ── Main content ── -->
+  <section id="content">
+    <div id="map"></div>
+
+    <nav id="tabs">
+      <button class="tab-btn active" data-tab="pipeline">Pipeline</button>
+      <button class="tab-btn" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="trends">Trends</button>
+      <button class="tab-btn" data-tab="patterns">Patterns</button>
+      <button class="tab-btn" data-tab="anomalies">Anomalies</button>
+    </nav>
+
+    <div id="panels">
+
+      <!-- Pipeline tab -->
+      <div id="panel-pipeline" class="panel active">
+        <div class="card">
+          <h3>Data Pipeline</h3>
+          <div class="pipeline-flow">
+            <div class="pipe-step" id="pipe-ingest">1. Ingest</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step" id="pipe-clean">2. Clean</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step" id="pipe-enrich">3. Enrich</div>
+            <span class="pipe-arrow">→</span>
+            <div class="pipe-step" id="pipe-analyse">4. Analyse</div>
+          </div>
+          <p id="pipe-summary" style="font-size:0.82rem;color:#7a80a0">
+            Run analysis to see pipeline results.
+          </p>
+        </div>
+      </div>
+
+      <!-- Overview tab -->
+      <div id="panel-overview" class="panel">
+        <div class="card">
+          <h3>Descriptive Statistics</h3>
+          <div class="stat-grid" id="stat-grid">
+            <p class="placeholder">Run analysis to see statistics.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trends tab -->
+      <div id="panel-trends" class="panel">
+        <div class="card">
+          <h3>Daily Trend &amp; 7-day Rolling Average</h3>
+          <canvas id="chart-daily" height="120"></canvas>
+        </div>
+      </div>
+
+      <!-- Patterns tab -->
+      <div id="panel-patterns" class="panel">
+        <div class="card">
+          <h3>Diurnal Profile (Hour of Day)</h3>
+          <canvas id="chart-hourly" height="120"></canvas>
+        </div>
+        <div class="card">
+          <h3>Weekday Breakdown</h3>
+          <canvas id="chart-weekday" height="100"></canvas>
+        </div>
+      </div>
+
+      <!-- Anomalies tab -->
+      <div id="panel-anomalies" class="panel">
+        <div class="card">
+          <h3>Anomaly Detection (z-score &gt; 2.5σ)</h3>
+          <table class="anomaly-table">
+            <thead>
+              <tr>
+                <th>Datetime</th>
+                <th>Parameter</th>
+                <th>Value</th>
+                <th>Unit</th>
+                <th>z-score</th>
+              </tr>
+            </thead>
+            <tbody id="anomaly-tbody">
+              <tr><td colspan="5" style="text-align:center;color:#7a80a0">Run analysis to detect anomalies.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- /panels -->
+  </section>
+</main>
+
+<script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
