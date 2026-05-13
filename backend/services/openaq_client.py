@@ -2,6 +2,7 @@ import httpx
 from backend.config import settings
 
 _HEADERS = {"X-API-Key": settings.openaq_api_key, "Accept": "application/json"}
+_MAX_LIMIT = 1000  # OpenAQ v3 hard cap on all paginated endpoints
 
 
 async def _get(path: str, params: dict | None = None) -> dict:
@@ -27,13 +28,52 @@ async def fetch_sensors(location_id: int) -> dict:
     return await _get(f"/locations/{location_id}/sensors")
 
 
+def _format_date(date_str: str) -> str:
+    """Extract date portion (YYYY-MM-DD) from datetime string."""
+    return date_str.split("T")[0] if "T" in date_str else date_str
+
+
 async def fetch_measurements(sensor_id: int, date_from: str, date_to: str, limit: int) -> dict:
     params = {
-        "date_from": date_from,
-        "date_to": date_to,
-        "limit": limit,
+        "date_from": _format_date(date_from),
+        "date_to": _format_date(date_to),
+        "limit": min(limit, _MAX_LIMIT),
     }
     return await _get(f"/sensors/{sensor_id}/measurements", params)
+
+
+async def fetch_hours(sensor_id: int, date_from: str, date_to: str, limit: int) -> dict:
+    params = {
+        "date_from": _format_date(date_from),
+        "date_to": _format_date(date_to),
+        "limit": min(limit, _MAX_LIMIT),
+    }
+    return await _get(f"/sensors/{sensor_id}/hours", params)
+
+
+async def fetch_days(sensor_id: int, date_from: str, date_to: str, limit: int) -> dict:
+    params = {
+        "date_from": _format_date(date_from),
+        "date_to": _format_date(date_to),
+        "limit": min(limit, _MAX_LIMIT),
+    }
+    return await _get(f"/sensors/{sensor_id}/days", params)
+
+
+async def fetch_hours_dayofweek(sensor_id: int, date_from: str, date_to: str) -> dict:
+    params = {
+        "date_from": _format_date(date_from),
+        "date_to": _format_date(date_to),
+    }
+    return await _get(f"/sensors/{sensor_id}/hours/dayofweek", params)
+
+
+async def fetch_hours_hourofday(sensor_id: int, date_from: str, date_to: str) -> dict:
+    params = {
+        "date_from": _format_date(date_from),
+        "date_to": _format_date(date_to),
+    }
+    return await _get(f"/sensors/{sensor_id}/hours/hourofday", params)
 
 
 async def fetch_countries() -> dict:
