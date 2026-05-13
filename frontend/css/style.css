@@ -70,6 +70,7 @@ main {
   display: flex;
   flex-direction: column;
   gap: 0;
+  height: inherit;
 }
 .sidebar-section {
   padding: 1.25rem 1.25rem 1rem;
@@ -135,6 +136,7 @@ button.primary:disabled { opacity: 0.4; cursor: not-allowed; }
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  height: inherit;
 }
 
 /* ── Map ─────────────────────────────────── */
