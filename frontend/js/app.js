@@ -33,7 +33,7 @@ async function loadCountries() {
     countries.sort((a, b) => a.name.localeCompare(b.name));
     countries.forEach((c) => {
       const opt = document.createElement("option");
-      opt.value = c.code;
+      opt.value = c.id;
       opt.textContent = `${c.name} (${c.code})`;
       countrySelect.appendChild(opt);
     });
@@ -45,10 +45,10 @@ async function loadCountries() {
 countrySelect.addEventListener("change", loadLocations);
 
 async function loadLocations() {
-  const country = countrySelect.value || null;
+  const countryId = countrySelect.value ? Number(countrySelect.value) : null;
   locationList.innerHTML = '<li class="placeholder">Loading…</li>';
   try {
-    state.locations = await api.locations(country);
+    state.locations = await api.locations(countryId);
     renderLocationList();
     plotLocations(state.locations, null, handleLocationClick);
   } catch (e) {
